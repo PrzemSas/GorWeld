@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GORWELD® ARC engine: what’s new</title>
+<meta name="description" content="Changelog of the GORWELD® ARC scoring engine, newest first.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="nav" aria-label="Main"><div class="container">
+  <a href="/" class="nlogo"><img src="/favicon.png" alt="" width="32" height="32">GORWELD®</a>
+  <div class="nlinks" style="display:flex"><a href="https://gorweldarc.com/" class="btn btn--primary btn--sm">Play ARC</a></div>
+</div></nav>
+<main class="sec"><div class="container log">
+  <h1>ARC engine: what’s new</h1>
+  <p class="lead" style="margin-top:var(--space-md)">Every change to how ARC scores a run, newest first. Runs recorded before a change score the same as before.</p>
+  <p class="lab fig date">2026-10-31</p>
+  <h2 id="v3.15.0">Engine 3.15.0</h2>
+  <p><b>Stopping your hand is no longer free.</b> The arc keeps burning when you hold still. With the mouse: hold the left button and the electrode sticks, let go and the arc grows longer. Your average travel speed drops and the bead’s average heat input goes up, on the phone too. A short hesitation costs a little, a long stop costs a lot. After 2.5 s without moving the arc goes out, with no penalty. Angle keys and TIG filler (Space) now work without moving the mouse. The speed meter tells you when your hand stands still, and the report says how long you stopped. Smooth runs score almost the same as before, also on slower devices. Runs recorded before 3.15.0 score the same as before.</p>
+  <p>Also fixed: angle keys work after using the current slider, you can’t switch between mouse and touch in the middle of a run, and the game now checks the whole inspection result against the replay, not just the points.</p>
+  <p class="lab fig date">2026-10-27</p>
+  <h2 id="v3.14.0">Engine 3.14.0</h2>
+  <p><b>Stick (MMA) wants a short arc now.</b> No penalty only between 0.5× and 1.1× the electrode diameter, so about 1.6–3.5 mm on a 3.2 rod. Before it let you hold up to 1.6×. The TOO LONG ARC warning comes above 1.3×, TOO SHORT below 0.4×, and the ARC guide bar uses the same limits. MIG and TIG did not change. Runs recorded before 3.14.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-17</p>
+  <h2 id="v3.13.0">Engine 3.13.0</h2>
+  <p><b>Vertical welds have a direction now.</b> PF is welded bottom to top, PG top to bottom. Run a PF bead downhill (or PG uphill) and the inspection rejects it as not per WPS. The bead and the puddle also look different going up and going down, and the guide line shows where to start. Runs recorded before 3.13.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-16</p>
+  <h2 id="v3.12.0">Engine 3.12.0</h2>
+  <p><b>Your electrode stays in the holder.</b> Pick Ø 2.5 and the next bead is welded with 2.5 too, until you change it. The game no longer swaps to the typical size on its own; it only tells you which one is typical (★). Runs recorded before 3.12.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-16</p>
+  <h2 id="v3.11.0">Engine 3.11.0</h2>
+  <p><b>The arc stays in the joint.</b> You strike, weld and lay metal only in the groove and along the bevel. Before, dragging the electrode across the plate laid a carpet of weld anywhere on it. Strike on the bare plate and the arc won’t light; drift off the groove and it goes out. Good runs score exactly as before. Runs recorded before 3.11.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-16</p>
+  <h2 id="v3.10.0">Engine 3.10.0</h2>
+  <p><b>Electrodes.</b> Stick (MMA): you pick the electrode for every bead — Ø 2.0 / 2.5 / 3.2 / 4.0, the typical one is marked ★. Current comes from the electrode (2.5 ≈ 80 A, 3.2 ≈ 115 A, 4.0 ≈ 160 A, less out of position) and the arc length is set by its diameter. Too thick on the root burns through; too thick on the cap means more heat input, so on steel you travel faster or it fails; too thin gives a cold, narrow bead. Heat input is now checked bead by bead. Manual current can be changed between beads. Runs recorded before 3.10.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-16</p>
+  <h2 id="v3.9.0">Engine 3.9.0</h2>
+  <p><b>Plate drawn to scale.</b> One millimetre scale for every thickness: 3 mm is 3 mm, 5 mm is 5 mm, 12 mm is four times 3 mm — plate edge, gap, V-bevel and the bead you lay. Before, each thickness had its own scale and 5 mm looked almost like 3 mm. The cross-section lens keeps the same scale too. Runs recorded before 3.9.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-16</p>
+  <h2 id="v3.8.0">Engine 3.8.0</h2>
+  <p><b>Bead plan the way a welder runs it.</b> Butt joints and pipe: a fast stringer root, then one weave fill and one weave cap — in every position and with every process. 12 mm is now three passes, not ten. The bead is drawn as one continuous face with tight ripples instead of a string of overlapping dots. PG (vertical down) goes up to 5 mm — thicker plate is welded PF. Runs recorded before 3.8.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-14</p>
+  <h2 id="v3.7.0">Engine 3.7.0</h2>
+  <p><b>Real bead sequence.</b> Every thickness, position and process now has its own weld plan: 12 mm stick in PC is 10 beads (root, two fill layers, a four-bead cap), PF is a few weave beads, MAG needs one fill layer less, TIG one more. Each bead has its own lane across the groove. The cap has to cover both bevel edges, neighbouring beads have to fuse, and with stick you chip the slag (key C) before the next bead — or it stays in the weld as an inclusion. Plate thickness, bevel and the cross-section on the plate end are drawn to scale, with a magnified section next to the seam and a macro section in the report. Runs recorded before 3.7.0 score the same as before.</p>
+  <p class="lab fig date">2026-10-07</p>
+  <h2 id="v3.6.0">Engine 3.6.0</h2>
+  <p><b>Racing the seam no longer passes.</b> Run a pass faster than 1.5× the WPS travel speed (stainless and aluminium: a bit less) and the weld is rejected — underfilled groove and lack of sidewall fusion, just like on a real coupon. Points stay as they were; it’s an acceptance rule, not a penalty. Runs recorded before 3.6.0 score the same as before.</p>
+  <p><b>Arc above your finger.</b> On a phone the arc now burns a little above your fingertip, so you can see the gap you are welding. Switch it off in the settings if you prefer the old feel.</p>
+  <p class="lab fig date">2026-10-05</p>
+  <h2 id="v3.5.0">Engine 3.5.0</h2>
+  <p><b>BATTLE WELD — weld duels on gorweldarc.com.</b> Send a link, both welders get the same task, the server replays both runs through the same engine and calls the verdict. No account needed.</p>
+  <p><b>The plate ends where it ends.</b> Run past the end of a straight seam and the arc goes out — no more bead laid in the air. Pipes and cutting unchanged. <b>Scoring unchanged — old runs score the same.</b></p>
+  <p><b>Workshop music.</b> Optional lo-fi track, off by default, ducks while you weld.</p>
+  <p class="lab fig date">2026-09-02</p>
+  <h2 id="v3.4.0">Engine 3.4.0</h2>
+  <p><b>The whole heat-input equation is now in your hands.</b> Current on the knob — <b>AUTO</b> follows the WPS, <b>MANUAL</b> holds the amps you set. Arc length on the two mouse buttons; press both at once to break the arc on purpose. Electrode angle on the keyboard: <kbd>W</kbd><kbd>S</kbd> push ↔ drag, <kbd>A</kbd><kbd>D</kbd> work angle.</p>
+  <p><b>TIG has a second hand.</b> <kbd>Space</kbd> dips the filler rod — your rhythm, not a timer. Drift off the joint line and the penalty now grows with the distance instead of jumping in one step.</p>
+  <p><b>Heat input is a code limit, not a preference.</b> On impact-tested steel, going over the WPS maximum rejects the weld — and the live hint tells you while you can still fix it: shorten the arc first, then speed up. <b>Old runs still score the same, to the bit.</b></p>
+  <div class="actions" style="margin-top:var(--space-2xl)"><a href="https://gorweldarc.com/" class="btn btn--primary">Open Arc Welder</a><a href="/" class="txtlink">Back to GORWELD</a></div>
+</div></main>
+</body>
+</html>

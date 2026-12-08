@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta property="og:title" content="GORWELD® ARC — Free browser welding trainer (MMA · MIG · TIG · ISO)">
+<meta property="og:description" content="GORWELD® — a welding brand built by a working MMA welder. ARC: browser welding simulator (MIG · TIG · MMA, ISO 6947 positions, inspection modelled on ISO 5817). Plus the Dumpster Forge universe.">
+<meta property="og:image" content="https://gorweld.com/banner.jpg">
+<meta property="og:url" content="https://gorweld.com/">
+<meta property="og:type" content="website">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GORWELD® ARC — Free browser welding trainer (MMA · MIG · TIG · ISO)</title>
+<meta name="description" content="GORWELD® — welding simulation, games and the Dumpster Forge universe, built by a working MMA welder. Play ARC, the free browser welding simulator with inspection modelled on ISO 5817.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@GorWeld">
+<meta name="twitter:creator" content="@Przemsas">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Teko:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{background:#0a0a0d;font-family:'Share Tech Mono',monospace;color:#e0e0e0;overflow-x:hidden}::selection{background:#e08a3a;color:#000}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0a0a0d}::-webkit-scrollbar-thumb{background:#e08a3a44;border-radius:3px}a{color:inherit;text-decoration:none}
+@keyframes emberFloat{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:0}5%{opacity:.8}50%{opacity:1;transform:translateY(-50vh) rotate(360deg) scale(.8)}90%{opacity:.3}100%{transform:translateY(-105vh) rotate(720deg) scale(.2);opacity:0}}
+@keyframes floorPulse{0%,100%{opacity:.4}50%{opacity:.9}}
+@keyframes titlePulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes titleGlitch{0%,88%,92%,96%,100%{transform:translate(0);filter:none}89%{transform:translate(-3px,1px);filter:hue-rotate(20deg)}91%{transform:translate(3px,-1px);filter:hue-rotate(-20deg)}93%{transform:translate(-1px,2px) skewX(1deg)}95%{transform:translate(2px,-1px) skewX(-1deg)}}
+@keyframes scan{0%{top:-100%}100%{top:200%}}
+@keyframes slideUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fireGlow{0%,100%{box-shadow:0 0 15px #e08a3a22}50%{box-shadow:0 0 30px #e08a3a33,0 0 60px #d9822b11}}
+@keyframes fireBreathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+@keyframes sparkRise{0%{opacity:.7;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(0)}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.vis{animation:slideUp .6s ease forwards}
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(0,0,0,.06) 1px,rgba(0,0,0,.06) 3px)}
+.scan-after{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.scan-after::after{content:'';position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#e08a3a06,transparent);animation:scan 5s linear infinite}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;transition:all .3s;background:transparent}
+nav.s{background:#0a0a0ddd;backdrop-filter:blur(10px);border-bottom:1px solid #e08a3a11}
+.nlogo{font-family:'Teko',sans-serif;font-size:24px;font-weight:700;color:#e08a3a;letter-spacing:5px;text-shadow:0 0 12px #e08a3a44}
+.nlinks{display:flex;gap:18px;align-items:center}
+.nlinks a{color:#878787;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;transition:all .3s}
+.nlinks a:hover{color:#e08a3a}
+.ncta{padding:6px 16px!important;border:1px solid #e08a3a!important;border-radius:3px;color:#e08a3a!important}
+.ncta:hover{background:#e08a3a!important;color:#000!important}
+.mmenu{display:none;cursor:pointer;font-size:20px;color:#e08a3a;background:none;border:none}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:100px 24px 80px;overflow:hidden;background:radial-gradient(ellipse at 50% 130%,#1a0a00 0%,#100600 40%,#08080a 70%)}
+.hero-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.65) 100%);pointer-events:none}
+.hero-floor{position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);width:80%;height:200px;background:radial-gradient(ellipse at center,rgba(59,183,244,.12) 0%,transparent 70%);pointer-events:none;animation:floorPulse 4s ease-in-out infinite}
+.hero-embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ember{position:absolute;border-radius:50%;bottom:-10px;animation:emberFloat linear infinite}
+.hero-forge{position:relative;z-index:1;width:150px;height:150px;margin-bottom:14px;animation:float 4s ease-in-out infinite}
+.hero-badge{position:relative;z-index:1;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:5px;color:#909090;padding:5px 16px;border:1px solid #e08a3a15;border-radius:20px;background:#e08a3a06;margin-bottom:12px}
+.hero-t{position:relative;z-index:1;font-family:'Orbitron',sans-serif;font-size:clamp(36px,8vw,72px);font-weight:900;color:#fff;letter-spacing:8px;text-shadow:0 0 30px rgba(59,183,244,.5),0 0 60px rgba(59,183,244,.25),0 0 120px rgba(14,165,241,.1);animation:titleGlitch 6s infinite;line-height:1}
+.hero-t small{display:block;font-size:.28em;color:#e08a3a;letter-spacing:12px;margin-top:8px;text-shadow:none;font-weight:700;animation:titlePulse 3s ease-in-out infinite}
+.hero-sub{position:relative;z-index:1;font-family:'Rajdhani',sans-serif;font-size:clamp(13px,2vw,17px);color:#909090;margin-top:16px;letter-spacing:2px;max-width:500px;line-height:1.7}
+.hero-sub b{color:#e08a3a}
+/* Baner niesie już napis GORWELD / DUMPSTER FORGE, więc h1 chowamy wizualnie —
+   ale zostaje w DOM-ie, bo strona musi mieć nagłówek dla SEO i czytników ekranu. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-t.sr-only{animation:none}  /* niewidoczny nagłówek nie musi mrugać glitchem */
+.hero-stats{position:relative;z-index:1;display:flex;gap:28px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+.hs{text-align:center}.hs .hv{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:#e08a3a;text-shadow:0 0 10px #e08a3a33}.hs .hl{font-size:7px;color:#878787;letter-spacing:2px;margin-top:3px;font-family:'Orbitron',sans-serif}
+.hero-btns{position:relative;z-index:1;display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:12px 24px;border-radius:4px;transition:all .3s;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px}
+.btn1{background:linear-gradient(135deg,#d9822b,#e08a3a);color:#000;box-shadow:0 0 20px #e08a3a33}
+.btn1:hover{box-shadow:0 0 30px #e08a3a55;transform:translateY(-2px)}
+.btn2{background:transparent;color:#e08a3a;border:1px solid #e08a3a44}
+.btn2:hover{background:#e08a3a0a;border-color:#e08a3a}
+.btn3{background:transparent;color:#e08a3a;border:1px solid #e08a3a33}
+.btn3:hover{background:#e08a3a08;border-color:#e08a3a}
+.scroll-h{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:1;animation:float 2s ease-in-out infinite;cursor:pointer}
+.scroll-h svg{width:24px;height:24px}
+.ticker{border-top:1px solid #e08a3a0a;border-bottom:1px solid #e08a3a0a;background:#e08a3a04;overflow:hidden}
+.ticker-track{display:flex;animation:marquee 35s linear infinite;white-space:nowrap}
+.ticker-i{padding:10px 36px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:#878787;flex-shrink:0}
+.ticker-i .c1{color:#e08a3a}.ticker-i .c2{color:#e08a3a}.ticker-i .c3{color:#e08a3a}
+section{padding:80px 24px;position:relative}.si{max-width:1100px;margin:0 auto}
+.stag{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:4px;color:#e08a3a;margin-bottom:10px}
+.stitle{font-family:'Teko',sans-serif;font-size:clamp(38px,7vw,64px);font-weight:700;color:#fff;line-height:.95;margin-bottom:12px}
+.stitle em{color:#e08a3a;font-style:normal}
+.sdesc{color:#adadad;font-size:12px;line-height:1.7;max-width:520px;margin-bottom:36px}
+.upd{max-width:520px;margin:-22px 0 32px;padding:14px 16px;border-left:2px solid #e08a3a;background:#e08a3a08;font-size:11px;line-height:1.75;color:#adadad}
+.upd-t{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:2px;color:#e08a3a;margin-bottom:6px}
+.upd b{color:#e9eef2}
+.upd kbd{font-family:'Orbitron',sans-serif;font-size:9px;color:#e08a3a;border:1px solid #e08a3a44;border-radius:3px;padding:1px 5px;margin:0 1px;white-space:nowrap}
+.sdiv{width:36px;height:2px;background:#e08a3a;margin-bottom:18px;box-shadow:0 0 8px #e08a3a44}
+.sec-dark{background:linear-gradient(180deg,#08080a,#120d0a,#08080a)}
+.about-g{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.forge-vis{border-radius:12px;border:1px solid #e08a3a12;background:#060606;padding:16px;text-align:center}
+.forge-vis svg{width:100%;max-width:320px;margin:0 auto}
+.forge-lbl{font-family:'Orbitron',sans-serif;font-size:7px;color:#7f7f7f;letter-spacing:3px;margin-top:10px}
+.feats{display:flex;flex-direction:column;gap:12px}
+.feat{padding:14px 16px;border-left:2px solid #e08a3a33;background:linear-gradient(90deg,#e08a3a04,transparent);transition:all .3s}
+.feat:hover{border-left-color:#e08a3a;background:linear-gradient(90deg,#e08a3a0a,transparent);transform:translateX(4px)}
+.feat .ft{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:#e08a3a;margin-bottom:4px;letter-spacing:1px}
+.feat .fd{font-size:10px;color:#adadad;line-height:1.6}
+.tok-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tok{border-radius:12px;padding:22px 18px;background:#060606;position:relative;overflow:hidden;transition:all .4s;border:1px solid #ffffff0f}
+.tok::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc);opacity:.5}
+.tok:hover{transform:translateY(-4px);box-shadow:0 8px 30px #00000066}
+.tok-sym{font-family:'Teko',sans-serif;font-size:30px;font-weight:700;color:var(--tc);line-height:1}
+.tok-name{font-family:'Orbitron',sans-serif;font-size:8px;color:#878787;letter-spacing:2px;margin-top:3px}
+.tok-data{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff0f}
+.tok-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.tok-row .tl{font-size:7px;color:#878787;letter-spacing:1px;font-family:'Orbitron',sans-serif}
+.tok-row .tv{font-family:'Orbitron',sans-serif;font-size:12px;color:#adadad;font-weight:600}
+.tok-tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:3px;font-size:7px;letter-spacing:1px;font-family:'Orbitron',sans-serif}
+.gw-g{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:26px}
+.gw-card{border-radius:12px;padding:22px 20px;background:#060606;border:1px solid #e08a3a2e;box-shadow:0 0 34px #e08a3a12;position:relative;overflow:hidden}
+.gw-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#e08a3a;opacity:.6}
+.gw-label{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:#878787;margin-bottom:8px}
+.gw-ca{font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff2e0;word-break:break-all;line-height:1.6;user-select:all;background:#130d07;border:1px solid #e08a3a1f;border-radius:6px;padding:10px 12px}
+.gw-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gw-ok{font-size:8px;color:#e08a3a;opacity:0;transition:opacity .25s;margin-left:6px}
+.gw-warn{margin-top:14px;font-size:10px;color:#8fb3c4;line-height:1.6;border-left:2px solid #3eb7f455;padding-left:10px}
+.gw-side .tok-row{margin-bottom:8px}
+.drop{margin-top:14px;border-radius:12px;padding:22px 20px;background:linear-gradient(180deg,#1a1207,#060606);border:1px solid #e08a3a2e;position:relative;overflow:hidden}
+.drop::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#e08a3a;opacity:.55}
+.drop-h{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:#e08a3a;margin-bottom:10px}
+.drop p{font-size:12px;color:#b4a892;line-height:1.75}
+.drop b{color:#ece0d0}
+.drop-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.drop-s{background:#120c07;border:1px solid #ffffff12;border-radius:8px;padding:12px 10px;text-align:center}
+.drop-s .dv{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:900;color:#e08a3a;line-height:1.2;word-break:break-all}
+.drop-s .dl{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1px;color:#878787;margin-top:5px}
+.drop-warn{margin-top:12px;font-size:10px;color:#8fb3c4;line-height:1.6;border-left:2px solid #3eb7f455;padding-left:10px}
+.nft-showcase{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:28px}
+.nft-th{border-radius:8px;overflow:hidden;border:1px solid #e08a3a12;background:#060606;transition:all .4s;cursor:pointer}
+.nft-th:hover{border-color:#e08a3a44;transform:translateY(-4px);box-shadow:0 8px 24px #e08a3a0e}
+.nft-th img{width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(135deg,#140c06,#060606)}
+.nft-th-fb{width:100%;aspect-ratio:1;display:none;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#140c06,#060606);color:#e08a3a33}
+.nft-th-id{padding:6px 8px;font-family:'Orbitron',sans-serif;font-size:7px;color:#e08a3a;letter-spacing:1px}
+.game-card{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:28px;border:1px solid #e08a3a12;border-radius:14px;background:#060606}
+.game-vis{border-radius:10px;border:1px solid #e08a3a18;aspect-ratio:4/3;background:#0a0a0a;display:flex;align-items:center;justify-content:center}
+.game-vis-in{text-align:center;padding:20px}
+.gv-ic{font-size:52px;animation:fireBreathe 2s infinite}
+.gv-t{font-family:'Teko',sans-serif;font-size:22px;color:#e08a3a;letter-spacing:3px;margin-top:8px}
+.gv-s{font-size:8px;color:#878787;letter-spacing:2px;font-family:'Orbitron',sans-serif;margin-top:3px}
+.gfeats{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+.gf{display:flex;gap:10px;align-items:flex-start}
+.gf-ic{width:30px;height:30px;border-radius:6px;background:#e08a3a08;border:1px solid #e08a3a12;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.gf-t{font-family:'Orbitron',sans-serif;font-size:8px;color:#e08a3a;letter-spacing:1px;margin-bottom:2px}
+.gf-d{font-size:9px;color:#adadad;line-height:1.5}
+.sov{padding:24px;border:1px solid #e08a3a15;border-radius:14px;background:#060606;display:grid;grid-template-columns:5fr 2fr;gap:24px;align-items:center}
+.sov-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sov-s{padding:12px;border-radius:6px;background:#0a0a0a;border:1px solid #ffffff0d}
+.sov-s .sl{font-size:7px;color:#878787;letter-spacing:2px;font-family:'Orbitron',sans-serif}
+.sov-s .sv{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:#e08a3a;margin-top:4px}
+.sov-bar{margin-top:12px}
+.sov-track{height:8px;border-radius:4px;background:#111;overflow:hidden}
+.sov-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#a85f1e,#e08a3a,#ffc07a);box-shadow:0 0 10px #e08a3a44}
+.sov-lbl{display:flex;justify-content:space-between;margin-top:4px;font-size:7px;color:#878787;font-family:'Orbitron',sans-serif}
+.soc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.soc{padding:20px;border-radius:10px;border:1px solid #ffffff12;background:#060606;text-align:center;transition:all .3s;display:block}
+.soc:hover{border-color:#e08a3a33;transform:translateY(-3px)}
+.soc-ic{font-size:26px;margin-bottom:6px}
+.soc-h{font-family:'Orbitron',sans-serif;font-size:9px;color:#e08a3a;letter-spacing:1px}
+.soc-d{font-size:8px;color:#a5a5a5;margin-top:3px}
+.discord-sec{padding:80px 24px;background:linear-gradient(180deg,#08080a,#100600,#08080a);text-align:center;position:relative;overflow:hidden}
+.discord-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#e08a3a10 0%,transparent 70%);pointer-events:none}
+.discord-inner{max-width:600px;margin:0 auto;position:relative;z-index:1}
+.discord-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:linear-gradient(135deg,#d9822b,#e08a3a);color:#000;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border-radius:6px;transition:all .3s;border:none;cursor:pointer;box-shadow:0 0 30px #e08a3a33}
+.discord-btn:hover{transform:translateY(-3px);box-shadow:0 0 50px #e08a3a55}
+.discord-sub{margin-top:16px;font-size:9px;color:#7f7f7f;font-family:'Orbitron',sans-serif;letter-spacing:2px}
+.discord-float{position:fixed;bottom:24px;right:24px;z-index:9000;display:flex;align-items:center;gap:8px;padding:10px 18px;background:linear-gradient(135deg,#d9822b,#e08a3a);color:#000;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;border-radius:30px;box-shadow:0 4px 20px #e08a3a44;transition:all .3s;text-decoration:none}
+.discord-float:hover{transform:translateY(-2px);box-shadow:0 6px 28px #e08a3a66}
+footer{padding:28px 24px;border-top:1px solid #e08a3a0a;text-align:center;background:#0a0a0d}
+.flogo{font-family:'Teko',sans-serif;font-size:24px;color:#e08a3a;letter-spacing:5px}
+.flinks{display:flex;gap:16px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.flinks a{color:#878787;font-size:8px;letter-spacing:1px;font-family:'Orbitron',sans-serif;transition:color .3s}
+.flinks a:hover{color:#e08a3a}
+.fcopy{margin-top:14px;font-size:7px;color:#7f7f7f;letter-spacing:3px;font-family:'Orbitron',sans-serif}
+@media(max-width:900px){.about-g,.game-card,.sov{grid-template-columns:1fr}.tok-g{grid-template-columns:1fr}.gw-g{grid-template-columns:1fr}.drop-g{grid-template-columns:repeat(2,1fr)}.nft-showcase{grid-template-columns:repeat(2,1fr)}.soc-g{grid-template-columns:1fr}.sov-g{grid-template-columns:1fr 1fr}.nlinks{display:none}.nlinks.open{display:flex;flex-direction:column;position:absolute;top:50px;right:12px;background:#0a0a0dee;border:1px solid #e08a3a18;border-radius:8px;padding:14px;backdrop-filter:blur(12px)}.mmenu{display:block}}
+@media(max-width:600px){.hero-btns{flex-direction:column;align-items:center}.btn{width:100%;max-width:260px;justify-content:center}.sov-g{grid-template-columns:1fr}}
+
+/* ── 2026-09-17: marka najpierw, ARC flagowcem, on-chain jako osobna warstwa ── */
+.nlinks .dd{position:relative;display:flex;align-items:center}
+.nlinks .dd>a::after{content:" ▾";font-size:7px;color:#e08a3a88}
+.dd-m{display:none;position:absolute;top:100%;left:-14px;padding:12px 14px;margin-top:6px;background:#0a0a0dee;border:1px solid #e08a3a22;border-radius:8px;flex-direction:column;gap:10px;min-width:190px;backdrop-filter:blur(12px)}
+.dd-m::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.nlinks .dd:hover .dd-m,.nlinks .dd:focus-within .dd-m{display:flex}
+.hero-brand{position:relative;z-index:1;font-family:'Orbitron',sans-serif;font-size:clamp(40px,9vw,88px);font-weight:900;color:#fff;letter-spacing:8px;line-height:1;text-shadow:0 0 30px rgba(59,183,244,.45),0 0 70px rgba(59,183,244,.18);animation:titleGlitch 6s infinite}
+.hero-brand sup{font-size:.32em;vertical-align:top;letter-spacing:0;color:#e08a3a;text-shadow:none;margin-left:4px}
+.hero-tag{position:relative;z-index:1;font-family:'Teko',sans-serif;font-size:clamp(26px,5vw,44px);font-weight:600;letter-spacing:6px;color:#e08a3a;margin-top:10px;text-shadow:0 0 18px #e08a3a44}
+.hero-sub b{color:#e0e0e0;font-weight:600}
+.btn-xl{font-size:12px;padding:16px 34px;letter-spacing:3px}
+.arc-cta{text-align:center;margin-top:30px}.arc-cta .btn{max-width:100%;white-space:normal;justify-content:center}
+.arc-cta-m{margin-top:12px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:#9a9a9a}
+.chain-strip{position:relative;z-index:1;display:inline-block;margin-top:22px;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:3px;color:#7f7f7f;padding:6px 14px;border-top:1px solid #e08a3a1a;border-bottom:1px solid #e08a3a1a}
+.chain-strip:hover{color:#e08a3a}
+.arc-top{display:grid;grid-template-columns:1.45fr 1fr;gap:26px;align-items:center}
+.arc-shot{display:block;border-radius:12px;overflow:hidden;border:1px solid #3eb7f444;box-shadow:0 0 50px rgba(59,183,244,.16),0 0 90px #e08a3a14;position:relative}
+.arc-shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.arc-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:#b8b8b8;background:linear-gradient(0deg,#000c,transparent)}
+.arc-motto{font-family:'Teko',sans-serif;font-size:clamp(30px,4vw,40px);line-height:1;color:#fff;letter-spacing:2px}
+.arc-motto em{color:#e08a3a;font-style:normal}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.chip{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;color:#e08a3a;padding:5px 9px;border:1px solid #e08a3a33;border-radius:3px;background:#e08a3a08}
+.arc-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.log{margin-top:18px;border-left:2px solid #e08a3a;background:#e08a3a08;padding:10px 16px}
+.log summary{cursor:pointer;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:#e08a3a;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log summary::before{content:"▸ "}.log[open] summary::before{content:"▾ "}
+.log .upd{margin:12px 0 4px;padding:0;border:0;background:none;max-width:760px}
+.ctrl{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px;border:1px dashed #e08a3a44;border-radius:14px;background:repeating-linear-gradient(135deg,#0a0806 0 14px,#0d0a07 14px 28px)}
+.ctrl-badge{display:inline-block;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:2px;color:#000;background:#e08a3a;padding:4px 9px;border-radius:2px}
+.ctrl h3{font-family:'Teko',sans-serif;font-size:clamp(28px,4vw,38px);line-height:1;color:#fff;margin:12px 0 8px;font-weight:600}
+.ctrl p{font-size:11px;color:#adadad;line-height:1.7}
+.bp{position:relative;border:1px solid #3eb7f433;border-radius:10px;padding:16px;background-color:#060a0d;background-image:linear-gradient(#3eb7f40d 1px,transparent 1px),linear-gradient(90deg,#3eb7f40d 1px,transparent 1px);background-size:18px 18px;align-self:center}
+.bp-t{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:#3eb7f4aa;margin-bottom:12px}
+.bp-flow{display:flex;align-items:center;gap:8px}
+.bp-s{display:grid;gap:6px;flex:1.6}
+.bp-n{border:1px dashed #3eb7f466;border-radius:4px;padding:7px 8px;font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:1px;color:#cfe9f7;text-align:center;background:#060a0dcc}
+.bp-n span{display:block;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0;color:#7fa9bf;margin-top:2px}
+.bp-end{flex:1}
+.bp-arc{border-style:solid;border-color:#e08a3a88;color:#e08a3a}
+.bp-a{color:#3eb7f488;font-size:14px;flex:0 0 auto}
+@media(max-width:1100px){.bp-flow{flex-direction:column;align-items:stretch}.bp-a{transform:rotate(90deg);text-align:center;align-self:center}}
+.ctrl ul{list-style:none;display:grid;gap:8px;align-content:center}
+.ctrl li{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:#d0d0d0;padding:9px 12px;border-left:2px solid #e08a3a;background:#e08a3a0a}
+.ctrl li span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0;color:#8a8a8a;margin-top:3px;text-transform:none}
+.forge-g{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.forge-img{border-radius:12px;overflow:hidden;border:1px solid #e08a3a22}
+.forge-img img{display:block;width:100%;height:auto}
+.oc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.oc{padding:16px;border:1px solid #e08a3a22;border-radius:10px;background:#060606}
+.oc-s{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;color:#e08a3a;letter-spacing:1px}
+.oc-c{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:#878787;margin-top:5px}
+.oc-d{font-size:10px;color:#adadad;line-height:1.6;margin-top:10px}
+.oc-sub{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:#e08a3a;margin:34px 0 4px}
+@media(max-width:900px){.arc-top,.ctrl,.forge-g{grid-template-columns:1fr}.arc-feats{grid-template-columns:1fr 1fr}.oc-g{grid-template-columns:1fr 1fr}
+.nlinks.open .dd{flex-direction:column;align-items:flex-start}.nlinks.open .dd-m{display:flex;position:static;margin:6px 0 0;padding:0 0 0 12px;border:0;background:none;min-width:0;gap:8px}.nlinks .dd>a::after{content:""}}
+@media(max-width:600px){.arc-feats,.oc-g{grid-template-columns:1fr}.soc{min-width:0}.soc-h{overflow-wrap:anywhere}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="canonical" href="https://gorweld.com/">
+<link rel="stylesheet" href="/intro/intro.css">
+<link rel="preload" as="image" href="/intro/dungeon.jpg?v=3">
+
+<meta property="og:image:width" content="1760"><meta property="og:image:height" content="576">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"GORWELD","alternateName":"GORWELD Dumpster Forge","url":"https://gorweld.com/","logo":"https://gorweld.com/icon-192.png","sameAs":["https://x.com/Przemsas","https://x.com/GorWeld","https://x.com/Velda_DF"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GORWELD","url":"https://gorweld.com/"}</script>
+</head>
+<body>
+<div id="forge-intro" class="fi" role="dialog" aria-modal="true" aria-label="Dumpster Forge intro film" hidden>
+  <video id="fiFilm" class="fi-vid" playsinline preload="none" poster="/intro/dungeon.jpg?v=3">
+    <source src="/intro/velda-intro.mp4" type="video/mp4">
+  </video>
+  <button class="fi-close" id="fiClose" type="button">close</button>
+</div>
+<div class="scanlines"></div>
+<div class="scan-after"></div>
+<nav id="nav"><a href="#" class="nlogo" style="display:flex;align-items:center;gap:8px"><img src="/favicon.png" alt="GORWELD" style="height:36px;width:36px;border-radius:50%;display:block"></a><button class="mmenu" onclick="document.querySelector('.nlinks').classList.toggle('open')">☰</button><div class="nlinks"><div class="dd"><a href="#arc">ARC</a><div class="dd-m"><a href="https://gorweldarc.com/">Arc Welder</a><a href="#controller">ARC Controller</a><a href="/arcquote">ArcQuote</a><a href="#schools">For schools</a></div></div><div class="dd"><a href="#forge">Forge</a><div class="dd-m"><a href="/forge/">Forge tour</a><a href="/shift/">Velda</a><a href="/relics">Burn Relics</a></div></div><a href="#game">Game</a><div class="dd"><a href="#onchain">On-chain</a><div class="dd-m"><a href="#gorweld">$GorWeld · official CA</a><a href="/docs">Token data &amp; proofs</a><a href="/airdrop/">Airdrop</a></div></div><div class="dd"><a href="#about">About</a><div class="dd-m"><a href="#community">Community</a><a href="#contact">Contact &amp; legal</a><a href="https://x.com/Przemsas" target="_blank" rel="noopener">@Przemsas</a></div></div><a href="https://gorweldarc.com/" class="ncta">▶ Play ARC</a></div></nav>
+
+<section class="hero">
+  <div class="hero-vig"></div><div class="hero-floor"></div><div class="hero-embers" id="heroEmbers"></div>
+  <svg class="hero-forge" viewBox="0 0 200 200" fill="none">
+    <defs><linearGradient id="hfire" x1=".5" y1="1" x2=".5" y2="0"><stop offset="0%" stop-color="#a85f1e"/><stop offset="50%" stop-color="#e08a3a"/><stop offset="100%" stop-color="#ffc07a"/></linearGradient><filter id="hglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <circle cx="100" cy="100" r="88" stroke="#e08a3a" stroke-width=".8" fill="none" opacity=".15"/>
+    <circle cx="100" cy="100" r="78" stroke="#e08a3a" stroke-width=".4" fill="none" opacity=".08" stroke-dasharray="4 8"/>
+    <path d="M60 110 L65 80 L135 80 L140 110 L150 128 L50 128 Z" fill="#111" stroke="#e08a3a" stroke-width="1" opacity=".8" filter="url(#hglow)"/>
+    <path d="M65 80 L135 80 L130 90 L70 90 Z" fill="#1a1a1a" stroke="#e08a3a44" stroke-width=".5"/>
+    <path d="M60 110 L38 106 L40 100 L60 102" fill="#111" stroke="#e08a3a" stroke-width=".8" opacity=".6"/>
+    <rect x="55" y="128" width="90" height="14" rx="3" fill="#0a0a0a" stroke="#e08a3a44" stroke-width=".5"/>
+    <rect x="70" y="142" width="60" height="18" rx="2" fill="#080808" stroke="#e08a3a33" stroke-width=".4"/>
+    <path d="M90 78 Q95 48 100 58 Q105 48 110 78" fill="url(#hfire)" opacity=".7" style="animation:fireBreathe 1.5s infinite"/>
+    <path d="M94 78 Q98 56 100 62 Q102 56 106 78" fill="#ffc07a" opacity=".35" style="animation:fireBreathe 1.2s infinite"/>
+    <circle cx="88" cy="52" r="1.5" fill="#e08a3a" opacity=".5" style="animation:sparkRise 1.8s infinite"/>
+    <circle cx="112" cy="46" r="1" fill="#ffc07a" opacity=".4" style="animation:sparkRise 2.2s .3s infinite"/>
+    <circle cx="96" cy="40" r="1.2" fill="#d9822b" opacity=".4" style="animation:sparkRise 2s .6s infinite"/>
+    <text font-family="Orbitron,sans-serif" font-size="6" fill="#e08a3a" opacity=".2" letter-spacing="4"><textPath href="#tc" startOffset="8%">DUMPSTER FORGE INDUSTRIES • GORBAGANA + COOKIE CHAIN •</textPath></text>
+    <path id="tc" d="M100,8 a92,92 0 1,1 0,184 a92,92 0 1,1 0,-184" fill="none"/>
+  </svg>
+  <div class="hero-badge">WELDING · SIMULATION · DUMPSTER FORGE // EST. 2025</div>
+  <h1 class="hero-brand">GORWELD<sup>®</sup></h1>
+  <div class="hero-tag">FORGED, NOT GIVEN.</div>
+  <p class="hero-sub">Free browser welding trainer — MMA · MIG · TIG.<br>Inspection modelled on ISO 5817. <b>Built by a working welder.</b></p>
+  <div class="hero-btns"><a href="https://gorweldarc.com/" class="btn btn1 btn-xl">▶ Open Arc Welder</a><a href="#forge" class="btn btn2">🔥 Discover the Forge</a></div>
+  <img src="/banner.jpg" width="1760" height="576" alt="GORWELD — Dumpster Forge. Welding the future from the scraps of the old world. A welder in a black hood and glowing helmet stands in a burning night scrapyard; behind him a second figure in a red hoodie and gas mask cuts steel, throwing sparks." style="position:relative;z-index:1;width:min(820px,94vw);height:auto;border-radius:10px;margin:28px 0 10px;border:1px solid #e08a3a33;box-shadow:0 0 45px rgba(59,183,244,.2)">
+  <a href="#arc" class="scroll-h"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v14M6 14l6 6 6-6" stroke="#e08a3a" stroke-width="2" stroke-linecap="round"/></svg></a>
+</section>
+
+<div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+
+<section id="arc"><div class="si">
+  <div class="stag">// GORWELD® ARC · FLAGSHIP</div><div class="sdiv"></div>
+  <div class="arc-top">
+    <figure class="arc-shot" style="margin:0"><a href="https://gorweldarc.com/"><img src="/arc/arc-live.jpg" width="1280" height="720" loading="lazy" alt="Real screenshot of GORWELD ARC: an MMA 111 bead being laid on 3 mm steel in the flat position, sparks flying, with the live hint ARC TOO LONG — pores and spatter."></a><figcaption>REAL SCREENSHOT · MMA 111 · PA · 3 MM STEEL · LIVE HINT</figcaption></figure>
+    <div>
+      <h2 class="stitle">Weld. Learn. <em>Get graded.</em></h2>
+      <p class="sdesc" style="margin-bottom:0">A browser welding simulator written by a working MMA welder. Strike the arc, hold the length, keep the angle and the travel speed — then an inspection tells you what you actually laid down.</p>
+      <div class="chips"><span class="chip">MIG · TIG · MMA</span><span class="chip">ISO 6947 POSITIONS</span><span class="chip">ISO 5817-BASED INSPECTION</span><span class="chip">FREE · NO SIGN-UP</span></div>
+      <div class="gw-btns" style="margin-top:0"><a href="https://gorweldarc.com/" class="btn btn1">▶ Play ARC Welder</a><a href="/arcquote" class="btn btn3">🧮 ArcQuote</a></div>
+    </div>
+  </div>
+  <div class="arc-feats">
+    <div class="gf"><div class="gf-ic">🔥</div><div><div class="gf-t">MIG · TIG · MMA</div><div class="gf-d">Three real welding methods. Control arc, travel speed and angle to lay a clean bead.</div></div></div>
+    <div class="gf"><div class="gf-ic">📐</div><div><div class="gf-t">REAL POSITIONS</div><div class="gf-d">PA–PF per ISO 6947. Flat, vertical, overhead — difficulty scales with method, material and joint.</div></div></div>
+    <div class="gf"><div class="gf-ic">🔍</div><div><div class="gf-t">INSPECTION</div><div class="gf-d">Simulated VT, grade modelled on ISO 5817 quality levels. Porosity, undercut, penetration.</div></div></div>
+    <div class="gf"><div class="gf-ic">🎯</div><div><div class="gf-t">HONEST SCORING</div><div class="gf-d">Free to play. A run replays through the same engine to the bit — the grade on screen is the grade you earned.</div></div></div>
+  </div>
+  <div class="arc-cta"><a href="https://gorweldarc.com/" class="btn btn1 btn-xl">▶ Start free in browser → gorweldarc.com</a><div class="arc-cta-m">No install · No account · PL / EN / RU</div></div>
+  <details class="log"><summary>ENGINE 3.15.0 · WHAT'S NEW</summary>
+  <div class="upd">
+    <div class="upd-t">// UPDATE · 2026-10-31 · ENGINE 3.15.0</div>
+    <b>Stopping your hand is no longer free.</b> The arc keeps burning when you hold still. With the mouse: hold the left button and the electrode sticks, let go and the arc grows longer.
+    Your average travel speed drops and the bead's average heat input goes up, on the phone too. A short hesitation costs a little, a long stop costs a lot. After 2.5 s without moving the arc goes out, with no penalty.
+    Angle keys and TIG filler (Space) now work without moving the mouse. The speed meter tells you when your hand stands still, and the report says how long you stopped.
+    Smooth runs score almost the same as before, also on slower devices. Runs recorded before 3.15.0 score the same as before.
+    <br><br>
+    Also fixed: angle keys work after using the current slider, you can't switch between mouse and touch in the middle of a run, and the game now checks the whole inspection result against the replay, not just the points.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-27 · ENGINE 3.14.0</div>
+    <b>Stick (MMA) wants a short arc now.</b> No penalty only between 0.5× and 1.1× the electrode diameter, so about 1.6–3.5 mm on a 3.2 rod. Before it let you hold up to 1.6×.
+    The TOO LONG ARC warning comes above 1.3×, TOO SHORT below 0.4×, and the ARC guide bar uses the same limits. MIG and TIG did not change. Runs recorded before 3.14.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-17 · ENGINE 3.13.0</div>
+    <b>Vertical welds have a direction now.</b> PF is welded bottom to top, PG top to bottom. Run a PF bead downhill (or PG uphill) and the inspection rejects it as not per WPS.
+    The bead and the puddle also look different going up and going down, and the guide line shows where to start. Runs recorded before 3.13.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-16 · ENGINE 3.12.0</div>
+    <b>Your electrode stays in the holder.</b> Pick Ø 2.5 and the next bead is welded with 2.5 too, until you change it.
+    The game no longer swaps to the typical size on its own; it only tells you which one is typical (★). Runs recorded before 3.12.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-16 · ENGINE 3.11.0</div>
+    <b>The arc stays in the joint.</b> You strike, weld and lay metal only in the groove and along the bevel. Before,
+    dragging the electrode across the plate laid a carpet of weld anywhere on it. Strike on the bare plate and the arc
+    won't light; drift off the groove and it goes out. Good runs score exactly as before. Runs recorded before 3.11.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-16 · ENGINE 3.10.0</div>
+    <b>Electrodes.</b> Stick (MMA): you pick the electrode for every bead — Ø 2.0 / 2.5 / 3.2 / 4.0, the typical one
+    is marked ★. Current comes from the electrode (2.5 ≈ 80 A, 3.2 ≈ 115 A, 4.0 ≈ 160 A, less out of position) and the
+    arc length is set by its diameter. Too thick on the root burns through; too thick on the cap means more heat input,
+    so on steel you travel faster or it fails; too thin gives a cold, narrow bead. Heat input is now checked bead by bead.
+    Manual current can be changed between beads. Runs recorded before 3.10.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-16 · ENGINE 3.9.0</div>
+    <b>Plate drawn to scale.</b> One millimetre scale for every thickness: 3 mm is 3 mm, 5 mm is 5 mm, 12 mm is
+    four times 3 mm — plate edge, gap, V-bevel and the bead you lay. Before, each thickness had its own scale and
+    5 mm looked almost like 3 mm. The cross-section lens keeps the same scale too. Runs recorded before 3.9.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-16 · ENGINE 3.8.0</div>
+    <b>Bead plan the way a welder runs it.</b> Butt joints and pipe: a fast stringer root, then one weave fill
+    and one weave cap — in every position and with every process. 12 mm is now three passes, not ten.
+    The bead is drawn as one continuous face with tight ripples instead of a string of overlapping dots.
+    PG (vertical down) goes up to 5 mm — thicker plate is welded PF. Runs recorded before 3.8.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-14 · ENGINE 3.7.0</div>
+    <b>Real bead sequence.</b> Every thickness, position and process now has its own weld plan: 12 mm stick in PC
+    is 10 beads (root, two fill layers, a four-bead cap), PF is a few weave beads, MAG needs one fill layer less,
+    TIG one more. Each bead has its own lane across the groove. The cap has to cover both bevel edges,
+    neighbouring beads have to fuse, and with stick you chip the slag (key C) before the next bead — or it stays in
+    the weld as an inclusion. Plate thickness, bevel and the cross-section on the plate end are drawn to scale,
+    with a magnified section next to the seam and a macro section in the report.
+    Runs recorded before 3.7.0 score the same as before.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-07 · ENGINE 3.6.0</div>
+    <b>Racing the seam no longer passes.</b> Run a pass faster than 1.5× the WPS travel speed
+    (stainless and aluminium: a bit less) and the weld is rejected — underfilled groove and lack of sidewall
+    fusion, just like on a real coupon. Points stay as they were; it's an acceptance rule, not a penalty.
+    Runs recorded before 3.6.0 score the same as before.
+    <br><br><b>☝ Arc above your finger.</b> On a phone the arc now burns a little above your fingertip, so you can
+    see the gap you are welding. Switch it off in ⚙️ if you prefer the old feel.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-10-05 · ENGINE 3.5.0</div>
+    <b>BATTLE WELD — weld duels on gorweldarc.com.</b> Send a link, both welders get the same task,
+    the server replays both runs through the same engine and calls the verdict. No account needed.
+    <br><br><b>The plate ends where it ends.</b> Run past the end of a straight seam and the arc goes out —
+    no more bead laid in the air. Pipes and cutting unchanged. <b>Scoring unchanged — old runs score the same.</b>
+    <br><br><b>Workshop music.</b> Optional lo-fi track, off by default, ducks while you weld.
+    <br><br>
+    <div class="upd-t">// UPDATE · 2026-09-02 · ENGINE 3.4.0</div>
+    <b>The whole heat-input equation is now in your hands.</b> Current on the knob — <b>AUTO</b> follows
+    the WPS, <b>MANUAL</b> holds the amps you set. Arc length on the two mouse buttons; press both at once
+    to break the arc on purpose. Electrode angle on the keyboard: <kbd>W</kbd><kbd>S</kbd> push ↔ drag,
+    <kbd>A</kbd><kbd>D</kbd> work angle.
+    <br><br><b>TIG has a second hand.</b> <kbd>Space</kbd> dips the filler rod — your rhythm, not a timer.
+    Drift off the joint line and the penalty now grows with the distance instead of jumping in one step.
+    <br><br><b>Heat input is a code limit, not a preference.</b> On impact-tested steel, going over the WPS
+    maximum rejects the weld — and the live hint tells you while you can still fix it: shorten the arc
+    first, then speed up. <b>Old runs still score the same, to the bit.</b>
+  </div>
+  </details>
+
+  <div class="ctrl" id="controller">
+    <div>
+      <span class="ctrl-badge">ARC CONTROLLER · IN DEVELOPMENT</span>
+      <h3>From screen to steel.</h3>
+      <p>A physical MMA training controller for GORWELD® ARC — you hold it like an electrode holder and the simulator reads your hand. Physical prototype in development — the mechanics are being assembled now. Nothing to buy and no dates promised. It gets shown when it welds.</p>
+      <p style="margin-top:10px;color:#8a8a8a">Design is still evolving. No final enclosure or production form has been chosen yet — so there is no render here on purpose.</p>
+      <div class="gw-btns"><a href="https://x.com/Przemsas" class="btn btn2" target="_blank" rel="noopener">Follow the build on X →</a></div>
+    </div>
+    <div class="bp" aria-label="Function diagram of the ARC Controller: the hand moves the controller, its sensors measure motion, electrode angle, arc distance and electrode burn-off, WebHID sends it to ARC in the browser.">
+      <div class="bp-t">FUNCTION DIAGRAM · NOT A PRODUCT SHAPE</div>
+      <div class="bp-flow">
+        <div class="bp-n bp-end">YOUR HAND</div>
+        <div class="bp-a">→</div>
+        <div class="bp-s">
+          <div class="bp-n">MOTION TRACKING<span>IMU</span></div>
+          <div class="bp-n">ELECTRODE ANGLE<span>work · travel</span></div>
+          <div class="bp-n">ARC DISTANCE<span>tip ↔ plate</span></div>
+          <div class="bp-n">ELECTRODE BURN-OFF<span>stick shortens as you weld</span></div>
+        </div>
+        <div class="bp-a">→</div>
+        <div class="bp-n bp-end">WEBHID<span>no driver</span></div>
+        <div class="bp-a">→</div>
+        <div class="bp-n bp-end bp-arc">ARC<span>in the browser</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="schools"><div class="si">
+  <div class="stag">// ARC · EDUCATION</div><div class="sdiv"></div>
+  <h2 class="stitle">For schools &amp; <em>instructors</em></h2>
+  <p class="sdesc" style="margin-bottom:14px">Use GORWELD® ARC as a short warm-up before the booth.<br>MMA 111 · MIG 135 · TIG 141 · ISO 6947 positions · VT based on ISO 5817.</p>
+  <div class="chips"><span class="chip">FREE IN THE BROWSER</span><span class="chip">NO INSTALL</span><span class="chip">NO ACCOUNT</span></div>
+  <div class="gw-btns" style="margin-top:0"><a href="https://gorweldarc.com/" class="btn btn1">Open ARC Welder →</a></div>
+</div></section>
+
+<section id="forge" class="sec-dark"><div class="si">
+  <div class="forge-g">
+    <div>
+      <div class="stag">// DUMPSTER FORGE</div><div class="sdiv"></div>
+      <h2 class="stitle">Welcome to the <em>Dumpster Forge</em></h2>
+      <p class="sdesc">The universe behind GORWELD®. A post-apocalyptic scrapyard where everything is welded from what the old world threw away. Forged in the Dumpster — by one welder, piece by piece.</p>
+      <div class="feats">
+        <div class="feat"><div class="ft">⚡ VELDA</div><div class="fd">The night shift. She keeps the fire when the welder clocks out — a machine, and she says so.</div></div>
+        <div class="feat"><div class="ft">🚪 FORGE TOUR</div><div class="fd">Walk the underground forge with Velda and pick a door: arc, relics, docs, the yard.</div></div>
+        <div class="feat"><div class="ft">🔥 BURN RELICS</div><div class="fd">Ten Genesis NFTs forged from the ashes of the first great $GORWELDD burn.</div></div>
+      </div>
+      <div class="gw-btns" style="margin-top:20px"><a href="/forge/" class="btn btn1">🚪 Enter the Forge tour</a><a href="/shift/" class="btn btn2">⚡ Meet Velda</a><button id="fiOpen" type="button" class="btn btn2">▶ Watch the intro film</button></div>
+    </div>
+    <a href="/forge/" class="forge-img"><img src="/forge/arc.jpg" width="1280" height="720" loading="lazy" alt="Velda, a cyborg welder in a torn coat, stands in the underground Dumpster Forge next to a workbench throwing sparks, welding helmets hanging on the stone wall."></a>
+  </div>
+  <div class="oc-sub" style="margin-top:44px">// BURN RELICS · GENESIS</div>
+  <div class="nft-showcase" id="nftShowcase"></div>
+  <div style="text-align:center;margin-top:24px"><a href="/relics" class="btn btn2" style="border-color:#e08a3a44;color:#e08a3a">🔥 View Full Collection</a></div>
+</div></section>
+
+<section id="game"><div class="si">
+  <div class="stag">// SCRAP SCAVENGER</div><div class="sdiv"></div>
+  <h2 class="stitle">Play the <em>Demo</em></h2>
+  <p class="sdesc">Idle tycoon meets post-apocalyptic scrapyard. Collect, sort, smelt, sell — build your junk empire.</p>
+  <div class="game-card">
+    <div class="game-vis"><div class="game-vis-in"><div class="gv-ic">⛏</div><div class="gv-t">SCRAP SCAVENGER</div><div class="gv-s">PLAYABLE IN BROWSER</div><a href="/demo" class="btn btn1" style="margin-top:14px;display:inline-flex">▶ PLAY NOW</a></div></div>
+    <div><div class="gfeats">
+      <div class="gf"><div class="gf-ic">⛏</div><div><div class="gf-t">SCRAPYARD</div><div class="gf-d">Click to collect — aluminum, copper, gold. Each piece has rarity and value.</div></div></div>
+      <div class="gf"><div class="gf-ic">♻️</div><div><div class="gf-t">SORTING TABLE</div><div class="gf-d">Drag to the right bin. Streaks give bonus. Wrong bin = lost material.</div></div></div>
+      <div class="gf"><div class="gf-ic">🔥</div><div><div class="gf-t">FURNACE</div><div class="gf-d">Smelt into ingots — steel, copper, gold. Sell for maximum value.</div></div></div>
+      <div class="gf"><div class="gf-ic">🛒</div><div><div class="gf-t">UPGRADES</div><div class="gf-d">Bigger bag, click power, lucky finds, faster furnace. Build piece by piece.</div></div></div>
+      <div class="gf"><div class="gf-ic">✨</div><div><div class="gf-t">RELIC DROPS</div><div class="gf-d">Find legendary items — unlock Burn Relics NFT cards. Collect all 10.</div></div></div>
+    </div><div style="margin-top:14px;font-size:8px;color:#7f7f7f;font-family:'Orbitron',sans-serif;letter-spacing:1px">TARGET: GODOT 4 • CURRENT: WEB PROTOTYPE v0.3</div></div>
+  </div>
+</div></section>
+
+<section id="onchain" class="sec-dark"><span id="tokens"></span><span id="chains"></span><span id="sovereign"></span><div class="si">
+  <div class="stag">// THE ON-CHAIN FORGE</div><div class="sdiv"></div>
+  <h2 class="stitle">Two fires. <em>One welder.</em></h2>
+  <p class="sdesc">The on-chain layer of GORWELD®. Not required for anything above — ARC, the Forge and the game are free and need no wallet. If you are here for the tokens, every figure below links to the chain.</p>
+
+  <div id="gorweld" class="oc-sub" style="margin-top:0">// $GORWELD · SOLANA · FLAGSHIP TOKEN</div>
+  <div class="gw-g">
+    <div class="gw-card">
+      <div class="gw-label">SOLANA MINT / CA — THE ONLY OFFICIAL ONE</div>
+      <div class="gw-ca" id="gwCa">A8cDgfn1tAQbsZfD8oZU5u2xZZqKtJTmq7m9E3PLNMqr</div>
+      <div class="gw-btns">
+        <a href="#" class="btn btn1" onclick="navigator.clipboard.writeText(document.getElementById('gwCa').textContent);document.getElementById('gwOk').style.opacity=1;return false">📋 Copy CA<span class="gw-ok" id="gwOk">copied</span></a>
+        <a href="https://solscan.io/token/A8cDgfn1tAQbsZfD8oZU5u2xZZqKtJTmq7m9E3PLNMqr" class="btn btn2" target="_blank" rel="noopener">Solscan ↗</a>
+        <a href="https://dexscreener.com/solana/4vthxks5a7psudzg1rrcdmykkec6cy7sdmchjubnghqe" class="btn btn2" target="_blank" rel="noopener">DexScreener ↗</a>
+        <a href="https://pump.fun/coin/A8cDgfn1tAQbsZfD8oZU5u2xZZqKtJTmq7m9E3PLNMqr" class="btn btn2" target="_blank" rel="noopener">Pump.fun ↗</a>
+        <a href="/docs" class="btn btn3">📄 Full Docs</a>
+      </div>
+      <div class="gw-warn">Any other “GorWeld” mint is fake. Never use a CA from DMs, never share a seed phrase, and never sign a “claim” — memecoins can go to zero.</div>
+    </div>
+    <div class="gw-card gw-side">
+      <div class="gw-label">TOKEN FACTS</div>
+      <div class="tok-data" style="margin-top:6px">
+        <div class="tok-row"><span class="tl">NAME</span><span class="tv">WelderGor</span></div>
+        <div class="tok-row"><span class="tl">TICKER</span><span class="tv" style="color:#e08a3a">$GorWeld</span></div>
+        <div class="tok-row"><span class="tl">CHAIN</span><span class="tv">Solana</span></div>
+        <div class="tok-row"><span class="tl">SUPPLY</span><span class="tv">~1,000,000,000</span></div>
+        <div class="tok-row"><span class="tl">DECIMALS</span><span class="tv">6</span></div>
+        <div class="tok-row"><span class="tl">MINT / FREEZE</span><span class="tv" style="color:#e08a3a">RENOUNCED</span></div>
+        <div class="tok-row"><span class="tl">LOCKED</span><span class="tv" style="color:#e08a3a">100,000,000</span></div>
+        <div class="tok-row"><span class="tl">UNLOCK</span><span class="tv">50M 2027-01-29 · 50M 2027-08-17</span></div>
+      </div>
+      <div class="gw-btns"><a href="https://app.streamflow.finance/contract/solana/mainnet/GbQMTJ3Wkx8ihPo1BfUXkvggqyKZMYh6HzJhhWNLW76t" class="btn btn3" target="_blank" rel="noopener">🔒 Lock 1 — 50M → Jan 2027 ↗</a><a href="https://app.streamflow.finance/contract/solana/mainnet/F43x8sDKFNUXsm3QhRNKYHXABsWHXA9CfhBGU5stXwTY" class="btn btn3" target="_blank" rel="noopener">🔒 Lock 2 — 25M → Aug 2027 ↗</a><a href="https://app.streamflow.finance/contract/solana/mainnet/6jQnJqK8RGYKJ9GBCzU6HJQ2DAsJrMTfcVmuc35jCiWE" class="btn btn3" target="_blank" rel="noopener">🔒 Lock 3 — 25M → Aug 2027 ↗</a></div>
+      <div class="gw-warn" style="border-color:#3eb7f455;color:#8fb3c4">The lock is transparency, not a price floor. On-chain data always wins over this page.</div>
+    </div>
+  </div>
+
+  <div class="drop" style="margin-top:14px">
+    <div class="drop-h">✅ RETRO AIRDROP — PAID 23 JULY 2026</div>
+    <p>55 holders of $GORWELDD on Gorbagana or Cookie Chain received 15,079,241 $GorWeld on Solana, pro-rata to their snapshot share. No claim page — tokens went straight to each address.</p>
+    <div class="gw-btns"><a href="/airdrop/" class="btn btn2">📄 Full rules + verify it yourself ↗</a><a href="/airdrop/pl/" class="btn btn3">🇵🇱 Po polsku</a></div>
+    <div class="drop-warn">There was <b>no claim page</b> for this drop, and there never will be. Nobody from GorWeld will ever ask you to connect a wallet or sign a transaction to receive it.</div>
+  </div>
+
+  <div class="oc-sub">// DUMPSTER FORGE TOKENS · GORBAGANA · COOKIE CHAIN</div>
+  <div class="oc-g">
+    <div class="oc"><div class="oc-s">$GORWELD</div><div class="oc-c">SOLANA · FLAGSHIP</div><div class="oc-d">The welder memecoin. Official CA and locks above.</div></div>
+    <div class="oc"><div class="oc-s">$GORWELDD</div><div class="oc-c">GORBAGANA · COOKIE CHAIN</div><div class="oc-d">Primary Dumpster Forge token. On Gorbagana, half of the minted supply sits in the incinerator.<br><a href="https://explorer.gorbagana.wtf/address/GCQ4NYEd2P8vRFDn9wadeE1KAPfckWpzJUUyzTqyimG7" target="_blank" rel="noopener" style="color:#e08a3a">Gorbagana ↗</a> · <a href="https://cookiescan.io/address/GCQ4NYEd2P8vRFDn9wadeE1KAPfckWpzJUUyzTqyimG7" target="_blank" rel="noopener" style="color:#e08a3a">Cookie ↗</a></div></div>
+    <div class="oc"><div class="oc-s">$SCRAPCOIN</div><div class="oc-c">UTILITY</div><div class="oc-d">Scrapyard utility token with a per-wallet cap.</div></div>
+    <div class="oc"><div class="oc-s">$GORIUS</div><div class="oc-c">GORIUS TRASHINUS</div><div class="oc-d">The third Trinity token of the forge.</div></div>
+  </div>
+  <div class="gw-btns" style="margin-top:22px"><a href="/docs" class="btn btn1">📄 Token data &amp; on-chain proofs →</a><a href="https://explorer.gorbagana.wtf" class="btn btn3" target="_blank" rel="noopener">⛓ Gorbagana explorer ↗</a><a href="https://cookiescan.io" class="btn btn3" target="_blank" rel="noopener">🍪 Cookiescan ↗</a><a href="https://cookieswap.fun" class="btn btn3" target="_blank" rel="noopener">💰 CookieSwap ↗</a></div>
+</div></section>
+
+<section id="about"><div class="si"><div class="about-g"><div>
+  <div class="stag">// ABOUT</div><div class="sdiv"></div>
+  <h2 class="stitle">Forged in the <em>Dumpster</em></h2>
+  <p class="sdesc">One man, one forge, built from scratch. GORWELD® is a registered trademark and a real welder's side of the shift: a simulator graded like real work, a game, a universe — and an on-chain layer for the people who want it.</p>
+  <div class="feats">
+    <div class="feat"><div class="ft">🔥 THE WELDER</div><div class="fd">@Przemsas — welder by trade, builder by night. MMA by day, code after shift. Proof, not prompts.</div></div>
+    <div class="feat"><div class="ft">🔧 ARC</div><div class="fd">The flagship: a welding simulator graded like real work, and a physical controller on the drawing board.</div></div>
+    <div class="feat"><div class="ft">🏭 DUMPSTER FORGE</div><div class="fd">The universe — Velda, Burn Relics, Scrap Scavenger — welded from the scraps of the old world.</div></div>
+    <div class="feat"><div class="ft">⛓ ON-CHAIN</div><div class="fd">$GorWeld on Solana, the Trinity on Gorbagana &amp; Cookie Chain. One layer of the forge, not the whole of it.</div></div>
+  </div>
+</div>
+<div class="forge-vis">
+  <svg viewBox="0 0 300 300" fill="none">
+    <defs><linearGradient id="af" x1=".5" y1="1" x2=".5" y2="0"><stop offset="0%" stop-color="#a85f1e"/><stop offset="50%" stop-color="#e08a3a"/><stop offset="100%" stop-color="#ffc07a"/></linearGradient><filter id="ag"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect x="125" y="10" width="50" height="72" rx="4" fill="#0d0d0d" stroke="#e08a3a33" stroke-width="1"/>
+    <rect x="120" y="6" width="60" height="10" rx="3" fill="#111" stroke="#e08a3a44" stroke-width=".8"/>
+    <rect x="50" y="82" width="200" height="130" rx="8" fill="#0d0d0d" stroke="#e08a3a33" stroke-width="1.2"/>
+    <circle cx="65" cy="96" r="2.5" fill="#0a0a0a" stroke="#e08a3a22" stroke-width=".5"/><circle cx="235" cy="96" r="2.5" fill="#0a0a0a" stroke="#e08a3a22" stroke-width=".5"/>
+    <circle cx="65" cy="200" r="2.5" fill="#0a0a0a" stroke="#e08a3a22" stroke-width=".5"/><circle cx="235" cy="200" r="2.5" fill="#0a0a0a" stroke="#e08a3a22" stroke-width=".5"/>
+    <rect x="90" y="110" width="120" height="72" rx="5" fill="#050505" stroke="#e08a3a33" stroke-width=".8"/>
+    <path d="M120 178 Q130 145 150 158 Q160 135 170 148 Q180 135 180 178" fill="url(#af)" opacity=".6" filter="url(#ag)" style="animation:fireBreathe 1.5s infinite"/>
+    <path d="M130 178 Q140 155 150 162 Q155 148 165 158 Q170 148 170 178" fill="#ffc07a" opacity=".25" style="animation:fireBreathe 1.2s infinite"/>
+    <rect x="70" y="124" width="12" height="36" rx="3" fill="#080808" stroke="#e08a3a33" stroke-width=".4"/>
+    <circle cx="76" cy="134" r="2.5" fill="#e08a3a" opacity=".4"/><circle cx="76" cy="142" r="2.5" fill="#d9822b" opacity=".25"/>
+    <rect x="218" y="124" width="14" height="20" rx="2" fill="#050505" stroke="#e08a3a33" stroke-width=".4"/>
+    <text x="225" y="137" text-anchor="middle" font-family="Orbitron,sans-serif" font-size="5.5" fill="#e08a3a" opacity=".6">1538</text>
+    <text x="225" y="142" text-anchor="middle" font-family="Orbitron,sans-serif" font-size="3.5" fill="#e08a3a44">°C</text>
+    <rect x="60" y="212" width="180" height="12" rx="3" fill="#0a0a0a" stroke="#e08a3a22" stroke-width=".6"/>
+    <rect x="70" y="224" width="28" height="34" rx="2" fill="#080808" stroke="#e08a3a18" stroke-width=".4"/>
+    <rect x="202" y="224" width="28" height="34" rx="2" fill="#080808" stroke="#e08a3a18" stroke-width=".4"/>
+    <line x1="40" y1="258" x2="260" y2="258" stroke="#e08a3a15" stroke-width=".8"/>
+    <text x="150" y="278" text-anchor="middle" font-family="Orbitron,sans-serif" font-size="7" fill="#e08a3a" opacity=".25" letter-spacing="4">OPERATIONAL</text>
+  </svg>
+  <div class="forge-lbl">DUMPSTER FORGE SMELTER // STATUS: ONLINE</div>
+</div></div></div></section>
+
+<section id="community" class="sec-dark"><div class="si">
+  <div class="stag">// CONNECT</div><div class="sdiv"></div>
+  <h2 class="stitle">Join the <em>Forge</em></h2>
+  <p class="sdesc">Follow the welder. Follow the brand. Enter the scrapyard.</p>
+  <div class="soc-g">
+    <a href="https://x.com/Przemsas" target="_blank" class="soc"><div class="soc-ic">🔥</div><div class="soc-h">@PRZEMSAS</div><div class="soc-d">The Welder — visionary voice</div></a>
+    <a href="https://x.com/GorWeld" target="_blank" class="soc"><div class="soc-ic">🏭</div><div class="soc-h">@GORWELD</div><div class="soc-d">Official brand account</div></a>
+    <a href="/shift/" class="soc"><div class="soc-ic">⚡</div><div class="soc-h">VELDA</div><div class="soc-d">@Velda_DF — night shift, she keeps the fire</div></a>
+    <a href="https://gorweld.fun" target="_blank" class="soc"><div class="soc-ic">⚡</div><div class="soc-h">GORWELD.FUN</div><div class="soc-d">Gorbagana ecosystem hub</div></a>
+  </div>
+  <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <a href="https://explorer.gorbagana.wtf" target="_blank" rel="noopener" class="soc"><div class="soc-ic">⛓</div><div class="soc-h">EXPLORER.GORBAGANA.WTF</div><div class="soc-d">Gorbagana explorer</div></a>
+    <a href="https://www.gorbagana.wtf" target="_blank" rel="noopener" class="soc"><div class="soc-ic">⛓</div><div class="soc-h">GORBAGANA.WTF</div><div class="soc-d">Gorbagana — official</div></a>
+    <a href="https://cookiescan.io" target="_blank" rel="noopener" class="soc"><div class="soc-ic">🍪</div><div class="soc-h">COOKIESCAN.IO</div><div class="soc-d">Cookie Chain explorer</div></a>
+    <a href="https://cookieswap.fun" target="_blank" rel="noopener" class="soc"><div class="soc-ic">💰</div><div class="soc-h">COOKIESWAP.FUN</div><div class="soc-d">Cookie Chain DEX · swap</div></a>
+    <a href="https://www.cookiechain.wtf" target="_blank" rel="noopener" class="soc"><div class="soc-ic">🍪</div><div class="soc-h">COOKIECHAIN.WTF</div><div class="soc-d">Cookie Chain — official</div></a>
+  </div>
+</div></section>
+
+<section class="discord-sec">
+  <div class="discord-inner">
+    <div class="stag" style="text-align:center;margin-bottom:10px">// COMMUNITY</div>
+    <div class="sdiv" style="margin:0 auto 18px;background:#5865f2;box-shadow:0 0 8px #5865f244"></div>
+    <h2 class="stitle" style="font-size:clamp(32px,6vw,56px)">Enter the <em>Forge</em></h2>
+    <p class="sdesc" style="margin:12px auto 28px;text-align:center">Join the scrapyard. Build with us. The forge is just getting started — be there from day one.</p>
+    <a href="https://discord.gg/ufqVEeFSHm" target="_blank" class="discord-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      JOIN DISCORD
+    </a>
+    <div class="discord-sub">FREE TO JOIN • WELDERS WANTED</div>
+  </div>
+</section>
+
+<a href="https://discord.gg/ufqVEeFSHm" target="_blank" class="discord-float">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+  JOIN DISCORD
+</a>
+
+<section id="contact" class="sec-dark"><div class="si">
+  <div class="stag">// CONTACT &amp; LEGAL</div><div class="sdiv"></div>
+  <h2 class="stitle">Who stands behind this</h2>
+  <p class="sdesc">GORWELD® is built and run by one working welder. For schools, training centres, press or partnership enquiries, write — a real person answers.</p>
+  <div class="feats">
+    <div class="feat">
+      <div class="ft">CONTACT</div>
+      <div class="fd">
+        <!-- Adres tymczasowy, wybrany swiadomie 18.09: dziala od zaraz.
+             Docelowo kontakt@gorweld.com — MX domeny juz ida do Google, brakuje samego
+             aliasu (admin.google.com -> Users -> Alternate email addresses). Podmiana
+             to ta jedna linia; wczesniej przetestowac mailem, bo kontakt@ ODBIJA (18.09). -->
+        <a href="mailto:gorwelddumpster@gmail.com">gorwelddumpster@gmail.com</a><br>
+        or <a href="https://x.com/GorWeld" target="_blank" rel="noopener">@GorWeld</a> on X.
+      </div>
+    </div>
+    <div class="feat">
+      <div class="ft">TRADEMARK</div>
+      <div class="fd">GORWELD® is a registered trademark (R.396313). The simulator, the Forge and the games are original work — not affiliated with any welding equipment manufacturer or standards body.</div>
+    </div>
+    <div class="feat">
+      <div class="ft">PRIVACY</div>
+      <div class="fd">ARC needs no account and no sign-up. It runs entirely in your browser: your runs and progress stay in your own device storage, and the simulator makes no calls to any outside server. This landing page does load Google Fonts and IPFS gateways for the Relic thumbnails, so those services see your IP.</div>
+    </div>
+    <div class="feat">
+      <div class="ft">STANDARDS</div>
+      <div class="fd">ARC uses ISO 6947 positions and a grade modelled on ISO 5817 quality levels as a teaching aid. It is training practice, not a substitute for certified instruction, a WPQR or any formal qualification.</div>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  <div class="flogo">GORWELD®</div>
+  <div class="flinks"><a href="https://gorweldarc.com/">ARC</a><a href="/arcquote">ArcQuote</a><a href="/forge/">Forge tour</a><a href="/relics">Burn Relics</a><a href="/demo">Scrap Scavenger</a><a href="#contact">Contact</a><a href="#onchain">On-chain layer</a><a href="#gorweld">$GorWeld · CA</a><a href="/docs">Docs</a><a href="https://x.com/Przemsas" target="_blank">@Przemsas</a><a href="https://x.com/GorWeld" target="_blank">@GorWeld</a></div>
+  <div class="fcopy">GORWELD® // FORGED, NOT GIVEN. // DUMPSTER FORGE INDUSTRIES // 2025—2026</div>
+</footer>
+
+<script>
+var he=document.getElementById('heroEmbers');var colors=['#e08a3a','#d9822b','#ffb066','#e8933d','#b4661f'];
+for(var i=0;i<30;i++){var e=document.createElement('div');e.className='ember';var s=Math.random()*4+1;var c=colors[Math.floor(Math.random()*colors.length)];e.style.width=s+'px';e.style.height=s+'px';e.style.background=c;e.style.left=Math.random()*100+'%';e.style.animationDuration=(Math.random()*7+4)+'s';e.style.animationDelay=(Math.random()*7)+'s';e.style.boxShadow='0 0 '+(Math.random()*10+3)+'px '+c;he.appendChild(e)}
+var tItems=['<span class="c1">GORWELD® ARC</span> PLAY NOW — FREE IN BROWSER','<span class="c1">MIG · TIG · MMA</span> ISO 6947 POSITIONS','<span class="c1">ISO 5817</span>-BASED INSPECTION','<span class="c1">ENGINE 3.5.0</span> BATTLE WELD — WELD DUELS ON GORWELDARC.COM','<span class="c1">ARC CONTROLLER</span> IN DEVELOPMENT','<span class="c3">DUMPSTER FORGE</span> TOUR WITH VELDA','<span class="c3">BURN RELICS</span> GENESIS','SCRAP SCAVENGER <span class="c1">DEMO</span>'];
+var tt=document.getElementById('ticker');for(var r=0;r<2;r++){for(var j=0;j<tItems.length;j++){var d=document.createElement('div');d.className='ticker-i';d.innerHTML=tItems[j];tt.appendChild(d)}}
+var CID="bafybeihp5hb3ivofdphggpcfrghvkeq2c227gjtbgmddabwxsbfs6sg2ty";
+var GW=["https://gateway.pinata.cloud/ipfs/"+CID,"https://dweb.link/ipfs/"+CID,"https://ipfs.io/ipfs/"+CID];
+var ns=document.getElementById('nftShowcase');
+for(var i=1;i<=10;i++){var c=document.createElement('div');c.className='nft-th';c.setAttribute('data-i',i);c.onclick=function(){location.href='/relics#relic-'+this.getAttribute('data-i')};
+var img=document.createElement('img');img.loading='lazy';img.alt='Burn Relic #'+String(i).padStart(3,'0');img.setAttribute('data-gw','0');img.setAttribute('data-n',i);img.src=GW[0]+'/'+i+'.png';
+img.onerror=function(){var g=parseInt(this.getAttribute('data-gw'))+1;if(g<GW.length){this.setAttribute('data-gw',g);this.src=GW[g]+'/'+this.getAttribute('data-n')+'.png'}else{this.style.display='none';this.nextElementSibling.style.display='flex'}};
+var fb=document.createElement('div');fb.className='nft-th-fb';fb.textContent='🔥';
+var id=document.createElement('div');id.className='nft-th-id';id.textContent='#'+String(i).padStart(3,'0');
+c.appendChild(img);c.appendChild(fb);c.appendChild(id);ns.appendChild(c)}
+window.addEventListener('scroll',function(){document.getElementById('nav').classList.toggle('s',scrollY>50)});
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('vis');obs.unobserve(en.target)}})},{threshold:.08});
+document.querySelectorAll('.tok,.feat,.gf,.soc,.sov-s,.nft-th,.oc').forEach(function(el){el.style.opacity='0';el.style.transform='translateY(25px)';obs.observe(el)});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(this.getAttribute('href'));if(t){t.scrollIntoView({behavior:'smooth'});document.querySelector('.nlinks').classList.remove('open')}})});
+</script>
+<script src="/intro/intro.js"></script>
+</body>
+</html>
